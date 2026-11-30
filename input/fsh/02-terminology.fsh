@@ -55,7 +55,7 @@ Description: "Regimens a CDU prescription may carry."
 // Taken directly from the CDU issue log items 11-13.
 CodeSystem: CduRejectionReasonCS
 Id: cdu-rejection-reason
-Title: "CDU Rejection Reasons"
+Title: "CDU Rejection Reason Codes"
 Description: "Why the CDU rejected or returned a prescription."
 * ^caseSensitive = true
 * #missing-demographics  "Missing patient demographic information"
@@ -75,7 +75,7 @@ Description: "Reasons that may accompany a rejected fulfilment Task."
 // Section 9 of the architecture document: what a facility sees.
 CodeSystem: CduFulfilmentStatusCS
 Id: cdu-fulfilment-status
-Title: "CDU Fulfilment Status"
+Title: "CDU Fulfilment Status Codes"
 Description: "Externally published status of a CDU prescription."
 * ^caseSensitive = true
 * #received            "Received"            "The prescription reached the CDU and is being checked."

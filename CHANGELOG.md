@@ -10,6 +10,7 @@ Shaped by eRegister's first test push on 24 November: the CDU needs the prescrib
 - **Visit type:** extension `visit-type` on MedicationRequest, coded from the new `cdu-visit-type` code system: `new`, `revisit` (a continuing ART patient) or `restarted`. Optional.
 - **Prescriber:** new profile *Bonolo Practitioner*, identified by `http://fhir.health.gov.ls/sid/eregister-provider-uuid` (the system eRegister already uses).
 - **Allergies:** new profile *Bonolo Allergy Intolerance*, identified by `http://fhir.health.gov.ls/sid/eregister-allergy-uuid`. Zero or more per bundle, sent as conditional updates. "No known allergies" is SNOMED CT `716186003`; no allergy records means *not recorded*.
+- **Code system titles:** `CDU Rejection Reason Codes` and `CDU Fulfilment Status Codes`, so they differ from their value sets' titles, which the new page template requires.
 - **Exchange workflow page:** the full INT-01 bundle, the allergy rules, the order the three dates must follow, and what must not be sent.
 
 **Breaking: `MedicationRequest.requester` is mandatory and must reference a Bonolo Practitioner.**

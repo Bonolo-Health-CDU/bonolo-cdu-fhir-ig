@@ -37,9 +37,10 @@ jobs:
           gem install jekyll --no-document
       - name: Build the guide
         run: ./scripts/build-site.sh
+      # Fails on any QA error or broken link, except known HL7 tooling
+      # errors listed in the script.
       - name: Fail on QA errors
-        run: |
-          python3 -c "import json,sys; q=json.load(open('site/qa.json')); print('QA errors:', q['errs'], 'warnings:', q['warnings'], 'broken links:', q['broken-links']); sys.exit(1 if q['errs'] or q['broken-links'] else 0)"
+        run: python3 scripts/check-qa.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

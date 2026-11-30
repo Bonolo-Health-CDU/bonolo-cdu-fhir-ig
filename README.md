@@ -64,8 +64,9 @@ The first build downloads the FHIR R4 core package (~20 MB) into `~/.fhir/packag
 |---|---|---|
 | `scripts/package.sh` | `output/ls.moh.bonolo.cdu-{version}.tgz`, the FHIR package HAPI loads | Each release. Same source and version give a byte-identical file. |
 | `scripts/build-site.sh` | `site/`, the browsable guide. Open `site/index.html`; errors and warnings are in `site/qa.html` | To preview pages before a PR. CI publishes the real site on merge. |
+| `scripts/check-qa.py` | Pass or fail: any QA error or broken link fails, except known HL7 tooling errors listed in the script | After `build-site.sh`; CI runs it on every build |
 
-`build-site.sh` downloads the HL7 IG Publisher (~240 MB) into `input-cache/` the first time, and needs internet access to fetch the page template and check codes. The narrative pages are in `input/pagecontent/`; the profile, code system and example pages are generated from the FSH.
+`build-site.sh` downloads the HL7 IG Publisher (~240 MB, a pinned version: see the script) into `input-cache/` the first time, and needs internet access to fetch the page template and check codes. The narrative pages are in `input/pagecontent/`; the profile, code system and example pages are generated from the FSH.
 
 ---
 
