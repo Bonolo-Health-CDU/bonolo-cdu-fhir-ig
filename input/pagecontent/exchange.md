@@ -6,8 +6,8 @@ The CDU writes both fields, and eRegister reads them back to update itself. All 
 
 ```
 eRegister ──INT-01: POST transaction Bundle──────▶ OpenHIM ──▶ HAPI repository
-   Patient, Practitioner, MedicationRequest,                     │ validates against
-   Task (requested), allergies                                   │ these profiles
+   Patient, MedicationRequest, Task (requested)                  │ validates against
+          ──then: the visit's Encounter and form Observations ───┤ these profiles
 CDU Odoo  ──INT-02: GET Task?owner=…&status=requested ──────────┤ claims: accepted / received
           ──INT-03: updates the Task as the parcel moves ───────┤ … completed / collected
                                                                  │
@@ -40,34 +40,51 @@ eRegister reads the Task at every step, not only at the end, so the facility can
 
 ### INT-01: eRegister publishes a prescription
 
-The eRegister module sends one **transaction Bundle** per prescription. Either every entry is saved or none is. It holds:
+The eRegister module sends one **transaction Bundle** per prescription. Either every entry is saved or none is.
 
-| Entry | How many | Request |
-|---|---|---|
-| Patient | 1 | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/eregister-id\|{eRegister ID}` |
-| Practitioner (the prescriber) | 1 | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/eregister-provider-uuid\|{provider UUID}` |
-| MedicationRequest | 1 | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/eregister-order-uuid\|{order UUID}` |
-| Task | 1 | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/cdu-fulfilment-task\|{order UUID}` |
-| AllergyIntolerance | 0 or more | `PUT AllergyIntolerance?identifier=http://fhir.health.gov.ls/sid/eregister-allergy-uuid\|{allergy UUID}` |
+| Entry | Request |
+|---|---|
+| Patient | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/eregister-id\|{eRegister ID}` |
+| MedicationRequest | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/eregister-order-uuid\|{order UUID}` |
+| Task | `POST`, `ifNoneExist=identifier=http://fhir.health.gov.ls/sid/cdu-fulfilment-task\|{order UUID}` |
 
 - Each entry has a `urn:uuid:` **fullUrl**, so entries can reference each other before the server assigns real IDs. The server rewrites those references.
-- **Leave out `id`** on the resources in the bundle. The server assigns IDs. With a conditional update, an `id` in the body would become the record's ID on the server.
-- Every reference carries a `reference` (a `urn:uuid` or, for facilities and pickup points, `Organization/{code}` or `Location/pup-{code}`). A `display` alone is not accepted.
-- **`ifNoneExist`** creates a record only if none with that identifier exists yet. A facility that re-sends after an outage therefore cannot create duplicates, and a patient or prescriber already on the server is reused.
-- **Allergies use a conditional update** (`PUT` with a search URL) instead: it creates the record the first time and replaces it afterwards, so a later change of status, for example *resolved*, reaches the CDU.
-- The MedicationRequest's `requester` points to the Practitioner entry. The CDU prints the prescriber's name on dispensing labels.
+- **`ifNoneExist`** creates a record only if none with that identifier exists yet. A facility that re-sends after an outage therefore cannot create duplicates, and a patient already on the server is reused.
+- **Leave out `id`** on the resources in the bundle. The server assigns IDs.
+- Every reference to a resource carries a `reference`: a `urn:uuid`, or `Organization/{code}` and `Location/pup-{code}` for facilities and pickup points. A `display` alone is not accepted. The one exception is the prescriber: `MedicationRequest.requester.display` holds the prescriber's name, which the CDU prints on dispensing labels.
 - The Task's identifier value is the **same UUID** as the prescription's order identifier, so there is exactly one Task per order.
-- The Task starts as `status = requested`, with `requester` set to the originating facility and `owner` set to the CDU.
+- The Task starts as `status = requested`, with `requester` set to the originating facility and `owner` set to the CDU, `Organization/1-LESOTHO-CDU`.
+- **Recommended:** set `MedicationRequest.encounter` to the consultation Encounter. The CDU then finds the visit form answers directly (see below).
 
 Example: [INT-01 prescription publication](Bundle-ExamplePublicationBundle.html).
 
-#### Allergies
+#### Visit form answers
 
-| eRegister records | Send |
-|---|---|
-| One or more allergies | One AllergyIntolerance per allergy, identified by its eRegister UUID |
-| That the patient has **no known allergies** | One AllergyIntolerance coded SNOMED CT `716186003` *No known allergy* |
-| Nothing about allergies | No AllergyIntolerance. The CDU shows allergies as *not recorded* |
+eRegister also sends the visit itself: an Encounter and the answers on its forms as Observations, each linked to the Encounter (`Observation.encounter`). They are not part of the prescription bundle and have no Bonolo profile, because the repository also holds other data, such as lab results. The CDU reads these answers:
+
+| Answer | Observation code | Value | CDU field |
+|---|---|---|---|
+| Type of Visit | eRegister `b852cc59-30d0-4ac4-b793-778cb36f2922` | `valueCodeableConcept`: New `c20d29b8-10ae-4503-acc5-616f9360ddd0`; Revisit and Restarted: codes to be confirmed | New or Revisit |
+| ART, Follow-up date | CIEL `5096` (also eRegister `88489023-783b-4021-b7a9-05ca9877bf67`, SNOMED CT `406543005`) | `valueDateTime` | Next clinical appointment date, unless the prescription carries the Next Clinical Visit Date extension |
+| Any known drug allergies | eRegister `0ddc8607-586a-4beb-bd78-c22f45a08054` | `valueCodeableConcept`: Yes `a2065636-5326-40f5-aed6-0cc2cca81ccc`, No `b497171e-0410-4d8d-bbd4-7e1a8f8b504e` | Has allergies |
+| If yes, please specify | eRegister `9e29ee3b-c125-457e-b333-0461db54079a` | `valueString` | Allergies |
+| Pick-up District | eRegister `79186178-1fed-4645-9d12-bfac0956ac56` | `valueCodeableConcept` | E-locker district, when the pickup point doesn't give it |
+
+eRegister codes are in the system `http://health.gov.ls/fhir/CodeSystem/eregister-concept`; CIEL codes in `https://openconceptlab.org/orgs/CIEL/sources/CIEL`. The answers are grouped under the "Bonolo Health" form Observation (`887d6e74-5bda-4dbc-b011-8debcf16abcf`, `hasMember`).
+
+**Matching answers to a prescription.** The CDU looks for the answers on `MedicationRequest.encounter` when it is set. Otherwise it uses the patient's consultation Encounter whose `period.start` equals the prescription's `authoredOn`.
+
+**Answers that arrive after the prescription.** eRegister sends the visit a few seconds after the prescription bundle, so the CDU may claim the Task before the answers exist. The CDU creates the prescription straight away and fills in the answers on its next checks. If they still haven't arrived when a data clerk opens the prescription, the CDU says so.
+
+#### Latest viral load
+
+The CDU shows the patient's latest viral load result and its collection date. It reads the most recent Observation for the patient with LOINC `25836-8` (HIV-1 RNA, viral load; also CIEL `856`), whichever visit it came from:
+
+```
+GET [base]/Observation?subject=Patient/{id}&code=http://loinc.org|25836-8&_sort=-date&_count=1
+```
+
+The result is `valueQuantity` in copies/mL. *To be confirmed with eRegister:* how results below the detection limit ("target not detected", "< 50") are sent, and that `effectiveDateTime` is the sample collection date.
 
 #### Dates
 
@@ -75,20 +92,20 @@ The CDU works out how much medicine to supply from three dates, which must follo
 
 > `authoredOn` (prescription date) < requested pickup date < next clinical visit date
 
-- **Requested pickup date:** the day the patient collects the CDU parcel, once the medicine given at the facility runs out. Leave the CDU time to produce and deliver it.
-- **Next clinical visit date** (mandatory from 0.4.0): the CDU supplies medicine from the pickup date until this date.
+- **Requested pickup date:** the day the patient collects the CDU parcel. Leave the CDU time to produce and deliver it; the same day as the prescription is too soon.
+- **Next clinical visit date:** the ART follow-up date (above), or the Next Clinical Visit Date extension. The CDU supplies medicine from the pickup date until this date.
 - `dispenseRequest.expectedSupplyDuration` should cover the same period: from the requested pickup date to the next clinical visit.
 
-#### What not to send
+#### Other resources
 
-Send only the resources in the table above. Encounters, Observations, lab orders and other clinical data, such as viral load results or pregnancy status, are outside this contract and must not be sent to the repository (decision D4, data minimisation).
+The repository may hold other data, such as lab orders and results. This contract covers only what the CDU reads; the CDU ignores everything else.
 
 ### INT-02: the CDU claims the work
 
 The CDU polls for Tasks it owns that are still `requested`:
 
 ```
-GET [base]/Task?status=requested&owner=Organization/LS-CDU-001
+GET [base]/Task?status=requested&owner=Organization/1-LESOTHO-CDU
 ```
 
 It claims each one by setting `status = accepted` and `businessStatus = received`. Example: [fulfilment Task claimed by the CDU](Task-ExampleClaimedTask.html).

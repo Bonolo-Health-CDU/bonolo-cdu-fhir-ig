@@ -36,8 +36,10 @@ for name, found in known.items():
 for e in unexpected:
     print("  " + e[:300])
 
-# qa.txt must account for every error qa.json counts.
-if len(errors) != qa["errs"]:
-    print(f"qa.txt lists {len(errors)} errors but qa.json counts {qa['errs']}")
+# qa.txt must account for everything qa.json counts. It lists broken links
+# as ERROR lines too, while qa.json counts them separately.
+if len(errors) != qa["errs"] + qa["broken-links"]:
+    print(f"qa.txt lists {len(errors)} errors but qa.json counts "
+          f"{qa['errs']} errors and {qa['broken-links']} broken links")
     sys.exit(1)
 sys.exit(1 if unexpected or qa["broken-links"] else 0)

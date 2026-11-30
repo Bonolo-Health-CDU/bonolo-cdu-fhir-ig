@@ -2,29 +2,23 @@
 
 Each release of the `ls.moh.bonolo.cdu` package. Breaking changes carry a migration note (see README, working agreement).
 
-## 0.4.0 (draft, November 2026)
+## 0.4.0 (November 2026)
 
-Shaped by eRegister's first test push on 24 November: the CDU needs the prescriber, allergies, visit type and next clinical visit date in the prescription bundle itself.
+Reworked after eRegister's second test push on 30 November, which was built against 0.3.0. The contract now follows what eRegister sends: the prescription bundle stays as in 0.3.0, and the CDU reads the extra data from the visit form answers eRegister already sends. The first 0.4.0 draft (Practitioner and AllergyIntolerance profiles, a visit-type extension, mandatory next clinical visit date) was never installed on the repository and is withdrawn.
 
 **Added**
-- **Visit type:** extension `visit-type` on MedicationRequest, coded from the new `cdu-visit-type` code system: `new`, `revisit` (a continuing ART patient) or `restarted`. Optional.
-- **Prescriber:** new profile *Bonolo Practitioner*, identified by `http://fhir.health.gov.ls/sid/eregister-provider-uuid` (the system eRegister already uses).
-- **Allergies:** new profile *Bonolo Allergy Intolerance*, identified by `http://fhir.health.gov.ls/sid/eregister-allergy-uuid`. Zero or more per bundle, sent as conditional updates. "No known allergies" is SNOMED CT `716186003`; no allergy records means *not recorded*.
+- **Exchange workflow page:** the visit form answers the CDU reads (visit type, ART follow-up date, allergies, pickup district), with their codes; how the CDU matches them to a prescription; and that they may arrive after it.
+- **Latest viral load:** the CDU reads the patient's latest viral load Observation (LOINC `25836-8`).
+- **`MedicationRequest.encounter`** (optional, MustSupport): the consultation Encounter. When set, the CDU finds the visit form answers by it.
+- **Dates:** the order the three dates must follow.
+- **The CDU's Organization** is `Organization/1-LESOTHO-CDU` in all examples.
 - **Code system titles:** `CDU Rejection Reason Codes` and `CDU Fulfilment Status Codes`, so they differ from their value sets' titles, which the new page template requires.
-- **Exchange workflow page:** the full INT-01 bundle, the allergy rules, the order the three dates must follow, and what must not be sent.
+- **Open decisions** updated: identifier systems, regimen codes, viral load, allergies and the CDU's Organization are agreed.
 
-**Breaking: `MedicationRequest.requester` is mandatory and must reference a Bonolo Practitioner.**
-- *Migration:* add the prescriber to the bundle as a Practitioner entry (`POST` with `ifNoneExist` on the provider UUID) and point `requester` at its `urn:uuid`. A display-only requester, such as `{"display": "Super Man"}`, is now rejected.
+**Breaking: every reference to a resource must carry `reference`.** Applies to the patient, facility, pickup point and Task links. A reference with only a `display` was valid FHIR but useless to the CDU. The prescriber stays text (`requester.display`).
+- *Migration:* none for eRegister, which already sends references.
 
-**Breaking: the next clinical visit date is mandatory** (`nextClinicalVisitDate`, was `0..1`).
-- *Migration:* always send the extension. The CDU can't calculate the days of supply without it.
-
-**Breaking: every reference must carry `reference`.** Applies to the patient, prescriber, facility, pickup point and Task links. A reference with only a `display` was valid FHIR but useless to the CDU.
-- *Migration:* none for a conforming sender; eRegister already sends references.
-
-**Bundle entries carry no `id`.** The example bundle no longer sets one. The server assigns IDs.
-
-Existing prescriptions on the repository keep their stored form. Only new writes and updates must follow 0.4.0.
+**Bundle entries carry no `id`.** The example bundle no longer sets one; the server assigns IDs.
 
 ## 0.3.0 (November 2026)
 

@@ -44,14 +44,3 @@ Title: "Next Clinical Visit Date"
 Description: "Date of the patient's next clinical appointment at the facility."
 Context: MedicationRequest
 * value[x] only date
-
-// Why: the CDU reports on new, continuing and restarted patients.
-// MedicationRequest.category already holds the programme, and
-// courseOfTherapyType means how the medicine is taken over time.
-Extension: VisitType
-Id: visit-type
-Title: "Visit Type"
-Description: "Whether the patient is new on ART, continuing (revisit) or restarting."
-Context: MedicationRequest
-* value[x] only CodeableConcept
-* valueCodeableConcept from CduVisitTypeVS (required)

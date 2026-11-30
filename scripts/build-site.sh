@@ -36,6 +36,10 @@ if ! command -v jekyll >/dev/null; then
   exit 1
 fi
 
+# Start from empty site/ and temp/: the publisher doesn't remove pages left by an
+# earlier build, such as pages for definitions that have since been removed.
+rm -rf site temp
+
 # The publisher runs SUSHI itself before building the pages.
 java -Xmx4g -jar "$jar" -ig "$PWD/ig.ini" "$@"
 echo "Open site/index.html (errors and warnings: site/qa.html)"

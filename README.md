@@ -80,7 +80,7 @@ Read them in this order. Each one is commented line by line.
 | `input/fsh/01-aliases.fsh` | Short names for identifier systems and URLs | §8 identifiers, D5 |
 | `input/fsh/02-terminology.fsh` | Code lists: regimens, rejection reasons, external status | §8 regimen, §9 statuses, issue log 11–13 |
 | `input/fsh/03-extensions.fsh` | Fields FHIR lacks: pickup point, requested pickup date, originating facility | §8 pickupPoint, nextPickupDate, facility |
-| `input/fsh/04-profiles.fsh` | **The contract**: Patient, Practitioner, MedicationRequest, Task, AllergyIntolerance | §8 canonical contract, INT-01, INT-03 |
+| `input/fsh/04-profiles.fsh` | **The contract**: Patient, MedicationRequest, Task | §8 canonical contract, INT-01, INT-03 |
 | `input/fsh/05-examples.fsh` | Synthetic examples, plus the full INT-01 transaction bundle | Test fixtures |
 
 ---
@@ -126,10 +126,8 @@ Aim for `Success: 0 errors`. The HAPI server will run this same validation on ev
 ```
 eRegister module ──POST transaction Bundle (INT-01)──▶ OpenHIM ──▶ HAPI repository
    Patient            ifNoneExist on eRegister ID                      │
-   Practitioner       ifNoneExist on provider UUID                     │
    MedicationRequest  ifNoneExist on order UUID                        │ validates against
    Task (requested)   ifNoneExist on task ID                           │ these profiles
-   AllergyIntolerance conditional update on allergy UUID               │
                                                                         ▼
 CDU Odoo ──INT-02: GET Task?status=requested&owner=…──▶ claims (accepted / received)
          ──INT-03: updates status and businessStatus ──▶ … completed / collected
@@ -146,21 +144,25 @@ The full lifecycle, other outcomes and how eRegister polls are on the guide's **
 
 ---
 
-## 7. Open decisions encoded as placeholders
+## 7. Open decisions
 
-These are drafted so the build works. None is agreed. Each needs an owner and a decision before v1.0.
+These are drafted so the build works. Each needs an owner and a decision before v1.0. The guide's Home page shows the same list.
 
-| # | Placeholder in this draft | Where | Decide with |
+| # | Topic | Where | Status |
 |---|---|---|---|
-| 1 | Canonical URL and all `http://fhir.health.gov.ls/...` identifier systems | `sushi-config.yaml`, `01-aliases.fsh` | MoH ICT (national naming convention; check the client registry's existing systems first) |
-| 2 | Regimen list: 24 national codes. Pending: `5h` (listed as two regimens), `TDF/3TC/ATV/r` (no code), `1f` (removed in 0.3.0; still prescribed?), and whether eRegister sends these codes (the list maps `4j` to eRegister's `1j`) | `02-terminology.fsh` | MoH Pharmacy Directorate, eRegister team |
-| 3 | Prescription carries a **regimen code**, not discrete drugs | `04-profiles.fsh` | Depends on the eRegister spike: drug order or observation? |
-| 4 | Pickup point is a `Location` referenced by code | `03-extensions.fsh` | Needs a coded pickup-point registry (currently free text) |
-| 5 | Mandatory set: name, eRegister ID, order ID, authoredOn, regimen, pickup point, requested pickup date, next clinical visit date, originating facility, prescriber | `04-profiles.fsh` | Architecture doc §8 says "six" but its table marks seven Yes; reconcile |
-| 6 | Viral load and HIV diagnosis date are **excluded** | Not modelled | Decision D4 |
-| 7 | Allergies sent with each prescription (`AllergyIntolerance`, added in 0.4.0). Pending: whether eRegister can send an explicit "no known allergies" | `04-profiles.fsh` | eRegister team, CDU pharmacy |
-| 8 | CDU identified as `LS-CDU-001` in the DHIS2 code system | Examples | Confirm the CDU's actual org unit code |
-| 9 | The CDU reports *that* a parcel was collected (Task), not *what* was dispensed: no MedicationDispense profile | Not modelled | eRegister team: do they need the dispensed products? |
+| 1 | Canonical URL and the `http://fhir.health.gov.ls/sid/...` identifier systems | `sushi-config.yaml`, `01-aliases.fsh` | **Identifier systems agreed.** Canonical URL pending MoH ICT |
+| 2 | Regimen list: 24 national codes. Pending: `5h`, `TDF/3TC/ATV/r`, `1f`, and the `4j` / eRegister `1j` mapping | `02-terminology.fsh` | Open: MoH Pharmacy Directorate, eRegister team |
+| 3 | Prescription carries a **regimen code**, not discrete drugs | `04-profiles.fsh` | **Agreed for now** |
+| 4 | Pickup point is a `Location` referenced by code | `03-extensions.fsh` | Open: needs a coded pickup-point registry |
+| 5 | Mandatory set: name, eRegister ID, order ID, authoredOn, regimen, pickup point, requested pickup date, originating facility | `04-profiles.fsh` | Open: architecture doc §8 says "six" but its table marks seven Yes |
+| 6 | Latest viral load result and collection date | `exchange.md` | **Agreed:** read from the latest viral load Observation. Pending: format below the detection limit. HIV diagnosis date stays excluded |
+| 7 | Allergies | `exchange.md` | **Agreed:** read from the visit form answers |
+| 8 | The CDU's Organization record | Examples | **Agreed:** `Organization/1-LESOTHO-CDU` |
+| 9 | What was dispensed | Not modelled | **Planned for 0.5.0:** MedicationDispense per product |
+| 10 | eRegister codes for the Revisit and Restarted visit types | `exchange.md` | Open: eRegister team |
+| 11 | Requested pickup date: eRegister sends the prescription date | `exchange.md` | Open: eRegister team |
+| 12 | eRegister concept codes the same on every facility's instance? | `exchange.md` | Open: eRegister team |
+| 13 | Patient phone number | `04-profiles.fsh` | **Agreed:** optional; the CDU calls the facility when it's missing |
 
 ---
 
