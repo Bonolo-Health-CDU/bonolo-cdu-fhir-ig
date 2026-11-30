@@ -161,7 +161,7 @@ These are drafted so the build works. Each needs an owner and a decision before 
 | 9 | What was dispensed | Not modelled | **Planned for 0.5.0:** MedicationDispense per product |
 | 10 | eRegister codes for the Revisit and Restarted visit types | `exchange.md` | Open: eRegister team |
 | 11 | Requested pickup date: eRegister sends the prescription date | `exchange.md` | Open: eRegister team |
-| 12 | eRegister concept codes the same on every facility's instance? | `exchange.md` | Open: eRegister team |
+| 12 | eRegister concept codes the same on every facility's instance? | `exchange.md` | **Agreed:** the same on every facility (eRegister team) |
 | 13 | Patient phone number | `04-profiles.fsh` | **Agreed:** optional; the CDU calls the facility when it's missing |
 
 ---
