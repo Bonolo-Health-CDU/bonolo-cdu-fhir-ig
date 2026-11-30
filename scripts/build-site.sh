@@ -3,15 +3,20 @@
 # Requires SUSHI, Java 17+, Jekyll (Ruby 3+) and internet access (the publisher fetches
 # its page template and checks codes against tx.fhir.org).
 # The publisher jar (~200 MB) is downloaded once into input-cache/.
+#
+# The publisher version is pinned: HL7 releases often, and a new release can
+# break the build overnight. Raise it deliberately and rebuild before merging.
+# Releases: https://github.com/HL7/fhir-ig-publisher/releases
 set -euo pipefail
 cd "$(dirname "$0")/.."
-jar=input-cache/publisher.jar
+publisher_version=3.0.8
+jar=input-cache/publisher-$publisher_version.jar
 if [ ! -f "$jar" ]; then
   mkdir -p input-cache
   # Resumes a partial download: slow links often drop part-way.
   for attempt in 1 2 3 4 5; do
     curl -fL --http1.1 -C - --retry 3 -o "$jar.part" \
-      https://github.com/HL7/fhir-ig-publisher/releases/latest/download/publisher.jar && break
+      "https://github.com/HL7/fhir-ig-publisher/releases/download/$publisher_version/publisher.jar" && break
     echo "Download interrupted; resuming (attempt $attempt of 5)..."
   done
   unzip -tq "$jar.part" >/dev/null   # refuse a truncated jar
@@ -30,6 +35,10 @@ if ! command -v jekyll >/dev/null; then
   echo "Jekyll not found. On a Mac: brew install ruby && \$(brew --prefix)/opt/ruby/bin/gem install jekyll" >&2
   exit 1
 fi
+
+# Start from empty site/ and temp/: the publisher doesn't remove pages left by an
+# earlier build, such as pages for definitions that have since been removed.
+rm -rf site temp
 
 # The publisher runs SUSHI itself before building the pages.
 java -Xmx4g -jar "$jar" -ig "$PWD/ig.ini" "$@"

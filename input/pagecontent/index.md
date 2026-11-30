@@ -6,22 +6,21 @@ This guide is the **contract** between eRegister and the CDU prescription reposi
 
 ### What a prescription carries
 
-One prescription is sent as one transaction holding the resources below. See the [Exchange workflow](exchange.html).
+One prescription is sent as three resources in a single transaction. See the [Exchange workflow](exchange.html).
 
 | Resource | Profile | What it holds |
 |---|---|---|
-| Patient | [Bonolo Patient](StructureDefinition-bonolo-patient.html) | Name, eRegister ID (mandatory), and the national, HIV programme and client registry IDs when known |
-| Practitioner | [Bonolo Practitioner](StructureDefinition-bonolo-practitioner.html) | The prescriber: name and eRegister provider UUID |
-| MedicationRequest | [Bonolo CDU Medication Request](StructureDefinition-bonolo-medication-request.html) | Order UUID, prescriber, regimen code, supply duration, pickup point, requested pickup date, next clinical visit date, originating facility, visit type |
+| Patient | [Bonolo Patient](StructureDefinition-bonolo-patient.html) | Name, eRegister ID (mandatory), and the national, HIV programme and client registry IDs and phone numbers when known |
+| MedicationRequest | [Bonolo CDU Medication Request](StructureDefinition-bonolo-medication-request.html) | Order UUID, prescriber's name, regimen code, supply duration, pickup point, requested pickup date, originating facility, and optionally the next clinical visit date and the visit (Encounter) |
 | Task | [CDU Fulfilment Task](StructureDefinition-cdu-fulfilment-task.html) | The work item the CDU claims, and the status the facility reads back |
-| AllergyIntolerance (0 or more) | [Bonolo Allergy Intolerance](StructureDefinition-bonolo-allergy-intolerance.html) | Each recorded allergy, or one "no known allergies" record. None at all means allergies were not recorded |
 
-MedicationRequest carries five extensions, because FHIR has no standard field for them:
+MedicationRequest carries four extensions, because FHIR has no standard field for them:
 - [Pickup Point](StructureDefinition-pickup-point.html)
 - [Requested Pickup Date](StructureDefinition-requested-pickup-date.html)
 - [Originating Facility](StructureDefinition-originating-facility.html)
 - [Next Clinical Visit Date](StructureDefinition-next-clinical-visit-date.html)
-- [Visit Type](StructureDefinition-visit-type.html): new, revisit (continuing ART) or restarted
+
+The CDU also reads some of the **visit form answers** eRegister sends separately (visit type, follow-up date, allergies) and the patient's **latest viral load**. The Exchange workflow page lists the codes it reads.
 
 The full list of profiles, code systems, value sets and examples is on the [Artifacts](artifacts.html) page.
 
@@ -42,17 +41,21 @@ FHIR compares system URLs character for character, so a one-letter difference ma
 
 ### Open decisions
 
-| # | Placeholder in this draft | Decide with |
+| # | Topic | Status |
 |---|---|---|
-| 1 | Canonical URL and all `http://fhir.health.gov.ls/...` identifier systems | MoH ICT, after checking the client registry's existing systems |
-| 2 | Regimen list: 24 national codes. Pending: `5h` (listed as two regimens), `TDF/3TC/ATV/r` (no code), `1f` (removed in 0.3.0; still prescribed?), and whether eRegister sends these codes (the list maps `4j` to eRegister's `1j`) | MoH Pharmacy Directorate, eRegister team |
-| 3 | Prescription carries a **regimen code**, not discrete drugs | eRegister spike: drug order or observation? |
-| 4 | Pickup point is a `Location` referenced by code | Needs a coded pickup-point registry |
-| 5 | Mandatory field set on MedicationRequest | Reconcile with architecture document §8 |
-| 6 | Viral load and HIV diagnosis date are excluded | Decision D4 |
-| 7 | Allergies are sent with each prescription (added in 0.4.0). Pending: whether eRegister can send an explicit "no known allergies" | eRegister team, CDU pharmacy |
-| 8 | CDU identified as `LS-CDU-001` | Confirm the CDU's actual DHIS2 org unit code |
-| 9 | The CDU reports *that* a parcel was collected (Task), not *what* was dispensed (no MedicationDispense) | eRegister team: do they need the dispensed products? |
+| 1 | Canonical URL and the `http://fhir.health.gov.ls/sid/...` identifier systems | **Identifier systems agreed** (November 2026). Canonical URL pending MoH ICT confirmation of the domain |
+| 2 | Regimen list: 24 national codes. Pending: `5h` (listed as two regimens), `TDF/3TC/ATV/r` (no code), `1f` (removed in 0.3.0; still prescribed?), and the `4j` / eRegister `1j` mapping | Open: MoH Pharmacy Directorate, eRegister team |
+| 3 | Prescription carries a **regimen code**, not discrete drugs | **Agreed for now** |
+| 4 | Pickup point is a `Location` referenced by code | Open: needs a coded pickup-point registry |
+| 5 | Mandatory field set on MedicationRequest | Open: reconcile with architecture document §8 |
+| 6 | Viral load: the CDU needs the latest result and its collection date | **Agreed** (November 2026): the CDU reads the latest viral load Observation. Pending: how eRegister sends results below the detection limit. HIV diagnosis date stays excluded |
+| 7 | Allergies | **Agreed:** read from the visit form answers ("Any known drug allergies", "If yes, please specify") |
+| 8 | The CDU's Organization record | **Agreed:** `Organization/1-LESOTHO-CDU` |
+| 9 | What was dispensed | **Planned for 0.5.0:** the CDU publishes a MedicationDispense per product. eRegister only needs the status for this integration |
+| 10 | Visit type answer codes: eRegister's codes for Revisit and Restarted | Open: eRegister team |
+| 11 | Requested pickup date: eRegister sends the prescription date | Open: eRegister team |
+| 12 | Whether eRegister concept codes are the same on every facility's eRegister | Open: eRegister team |
+| 13 | Patient phone number | **Agreed:** optional. When it's missing, the CDU calls the facility |
 
 ### Changing the contract
 

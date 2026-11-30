@@ -55,7 +55,7 @@ Description: "Regimens a CDU prescription may carry."
 // Taken directly from the CDU issue log items 11-13.
 CodeSystem: CduRejectionReasonCS
 Id: cdu-rejection-reason
-Title: "CDU Rejection Reasons"
+Title: "CDU Rejection Reason Codes"
 Description: "Why the CDU rejected or returned a prescription."
 * ^caseSensitive = true
 * #missing-demographics  "Missing patient demographic information"
@@ -75,7 +75,7 @@ Description: "Reasons that may accompany a rejected fulfilment Task."
 // Section 9 of the architecture document: what a facility sees.
 CodeSystem: CduFulfilmentStatusCS
 Id: cdu-fulfilment-status
-Title: "CDU Fulfilment Status"
+Title: "CDU Fulfilment Status Codes"
 Description: "Externally published status of a CDU prescription."
 * ^caseSensitive = true
 * #received            "Received"            "The prescription reached the CDU and is being checked."
@@ -126,22 +126,3 @@ Id: pickup-type
 Title: "Pickup Point Types"
 Description: "Allowed values for Location.type on pickup points."
 * include codes from system PickupTypeCS
-
-// ---- Visit type ---------------------------------------------------
-// eRegister's "Type of Visit" on the Bonolo Health form. Carried on the
-// prescription (VisitType extension) so it always arrives with it. The
-// codes match the CDU's "New or Revisit" field.
-CodeSystem: CduVisitTypeCS
-Id: cdu-visit-type
-Title: "CDU Visit Type"
-Description: "The patient's ART status at the visit that produced the prescription."
-* ^caseSensitive = true
-* #new "New" "First ART prescription for this patient."
-* #revisit "Revisit" "A continuing ART patient."
-* #restarted "Restarted" "Restarting ART after an interruption in treatment."
-
-ValueSet: CduVisitTypeVS
-Id: cdu-visit-type
-Title: "CDU Visit Types"
-Description: "Allowed values for the visit type on a prescription."
-* include codes from system CduVisitTypeCS
