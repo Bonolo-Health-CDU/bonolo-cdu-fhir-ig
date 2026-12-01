@@ -54,7 +54,7 @@ FHIR compares system URLs character for character, so a one-letter difference ma
 | 9 | What was dispensed | **Planned for 0.5.0:** the CDU publishes a MedicationDispense per product. eRegister only needs the status for this integration |
 | 10 | Visit type answer codes: eRegister's codes for Revisit and Restarted | Open: eRegister team |
 | 11 | Requested pickup date: eRegister sends the prescription date | Open: eRegister team |
-| 12 | Whether eRegister concept codes are the same on every facility's eRegister | Open: eRegister team |
+| 12 | Whether eRegister concept codes are the same on every facility's eRegister | **Agreed** (eRegister team, November 2026): the same on every facility |
 | 13 | Patient phone number | **Agreed:** optional. When it's missing, the CDU calls the facility |
 
 ### Changing the contract
