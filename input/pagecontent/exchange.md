@@ -78,13 +78,21 @@ eRegister codes are in the system `http://health.gov.ls/fhir/CodeSystem/eregiste
 
 #### Latest viral load
 
-The CDU shows the patient's latest viral load result and its collection date. It reads the most recent Observation for the patient with LOINC `25836-8` (HIV-1 RNA, viral load; also CIEL `856`), whichever visit it came from:
+The CDU shows the patient's latest viral load result and its collection date, whichever visit they came from. eRegister records them on the visit form:
+
+| Answer | Observation code | Value | CDU field |
+|---|---|---|---|
+| HIVTC, Viral Load Result | eRegister `31cad86d-33be-4595-bb44-32b5bb9b1849` | `valueCodeableConcept`, one of: >=20 `167589df-be32-47c5-a0b4-bf7990011a9d`, <20 `bfe3610a-82d2-4031-997e-82011f4d997c`, Undetectable `3e95557e-1110-4d33-b328-0e15a172e7b8` | Latest VL result: `>= 20 copies/mL`, `< 20 copies/mL` or `Undetectable` |
+| HIVTC, Viral Load Blood drawn date | eRegister `3954630b-6422-4558-a3ba-333111c4587a` | `valueDateTime`, on the same Encounter as the result | Latest VL collection date. Without it, the result's `effectiveDateTime` |
+
+The CDU reads the patient's most recent result, then the blood drawn date on its Encounter:
 
 ```
-GET [base]/Observation?subject=Patient/{id}&code=http://loinc.org|25836-8&_sort=-date&_count=1
+GET [base]/Observation?subject=Patient/{id}&code={eregister-concept}|31cad86d-33be-4595-bb44-32b5bb9b1849,http://loinc.org|25836-8&_sort=-date&_count=1
+GET [base]/Observation?encounter={result's Encounter}&code={eregister-concept}|3954630b-6422-4558-a3ba-333111c4587a
 ```
 
-The result is `valueQuantity` in copies/mL. *To be confirmed with eRegister:* how results below the detection limit ("target not detected", "< 50") are sent, and that `effectiveDateTime` is the sample collection date.
+A result coded LOINC `25836-8` (HIV-1 RNA, viral load; also CIEL `856`), for example from a laboratory system, is read too: `valueQuantity` is shown in copies/mL, with its comparator.
 
 #### Dates
 

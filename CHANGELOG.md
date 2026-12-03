@@ -2,6 +2,10 @@
 
 Each release of the `ls.moh.bonolo.cdu` package. Breaking changes carry a migration note (see README, working agreement).
 
+## Guide update (December 2026, no package change)
+
+- **Latest viral load:** documents how eRegister sends it, seen in its test pushes of 2 December: the "HIVTC, Viral Load Result" form answer, one of >=20, <20 or Undetectable, and the "Blood drawn date" answer on the same visit. Both use eRegister concept codes, not LOINC. Open decision 6 is no longer pending.
+
 ## 0.4.0 (November 2026)
 
 Reworked after eRegister's second test push on 30 November, which was built against 0.3.0. The contract now follows what eRegister sends: the prescription bundle stays as in 0.3.0, and the CDU reads the extra data from the visit form answers eRegister already sends. The first 0.4.0 draft (Practitioner and AllergyIntolerance profiles, a visit-type extension, mandatory next clinical visit date) was never installed on the repository and is withdrawn.

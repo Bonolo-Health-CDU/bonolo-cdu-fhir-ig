@@ -155,7 +155,7 @@ These are drafted so the build works. Each needs an owner and a decision before 
 | 3 | Prescription carries a **regimen code**, not discrete drugs | `04-profiles.fsh` | **Agreed for now** |
 | 4 | Pickup point is a `Location` referenced by code | `03-extensions.fsh` | Open: needs a coded pickup-point registry |
 | 5 | Mandatory set: name, eRegister ID, order ID, authoredOn, regimen, pickup point, requested pickup date, originating facility | `04-profiles.fsh` | Open: architecture doc §8 says "six" but its table marks seven Yes |
-| 6 | Latest viral load result and collection date | `exchange.md` | **Agreed:** read from the latest viral load Observation. Pending: format below the detection limit. HIV diagnosis date stays excluded |
+| 6 | Latest viral load result and collection date | `exchange.md` | **Agreed:** read from eRegister's latest "Viral Load Result" answer (>=20, <20, Undetectable) and its blood drawn date. HIV diagnosis date stays excluded |
 | 7 | Allergies | `exchange.md` | **Agreed:** read from the visit form answers |
 | 8 | The CDU's Organization record | Examples | **Agreed:** `Organization/1-LESOTHO-CDU` |
 | 9 | What was dispensed | Not modelled | **Planned for 0.5.0:** MedicationDispense per product |
