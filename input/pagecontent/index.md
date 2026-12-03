@@ -48,7 +48,7 @@ FHIR compares system URLs character for character, so a one-letter difference ma
 | 3 | Prescription carries a **regimen code**, not discrete drugs | **Agreed for now** |
 | 4 | Pickup point is a `Location` referenced by code | Open: needs a coded pickup-point registry |
 | 5 | Mandatory field set on MedicationRequest | Open: reconcile with architecture document §8 |
-| 6 | Viral load: the CDU needs the latest result and its collection date | **Agreed** (November 2026): the CDU reads the latest viral load Observation. Pending: how eRegister sends results below the detection limit. HIV diagnosis date stays excluded |
+| 6 | Viral load: the CDU needs the latest result and its collection date | **Agreed** (November 2026): the CDU reads eRegister's latest "Viral Load Result" answer (>=20, <20 or Undetectable) and its blood drawn date. HIV diagnosis date stays excluded |
 | 7 | Allergies | **Agreed:** read from the visit form answers ("Any known drug allergies", "If yes, please specify") |
 | 8 | The CDU's Organization record | **Agreed:** `Organization/1-LESOTHO-CDU` |
 | 9 | What was dispensed | **Planned for 0.5.0:** the CDU publishes a MedicationDispense per product. eRegister only needs the status for this integration |

@@ -55,7 +55,7 @@ Code systems the CDU reads but doesn't own (visit form answers and viral load; s
 |---|---|---|
 | eRegister | `http://health.gov.ls/fhir/CodeSystem/eregister-concept` | Visit form questions and answers (OpenMRS concept UUIDs). Note the domain: `health.gov.ls`, not `fhir.health.gov.ls` |
 | CIEL | `https://openconceptlab.org/orgs/CIEL/sources/CIEL` | ART follow-up date (`5096`) |
-| LOINC | `http://loinc.org` | Viral load (`25836-8`) |
+| LOINC | `http://loinc.org` | Viral load (`25836-8`), when a result is sent with it, for example by a laboratory system. eRegister's form uses its own concepts |
 
 ---
 
